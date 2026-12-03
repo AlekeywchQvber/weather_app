@@ -1,0 +1,88 @@
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+  <title>weather_app</title>  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />  
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />  
+  <link  
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap"  
+    rel="stylesheet"  
+  />  
+  <link rel="stylesheet" href="style.css" />  
+</head>  
+<body>
+  <!-- Decorative Clouds -->
+  <div class="clouds" aria-hidden="true">  
+    <div class="cloud"></div>  
+    <div class="cloud"></div>  
+    <div class="cloud"></div>  
+  </div>  
+  
+  <!-- Search block -->  
+  <main class="search-screen">  
+    <h1 class="question">Wie ist das Wetter in...</h1>  
+  
+    <div class="search-box-wrap">  
+      <!-- Bunny at the search bar -->  
+      <svg  
+        class="bunny"  
+        viewBox="0 0 80 76"  
+        fill="none"  
+        xmlns="http://www.w3.org/2000/svg"  
+        aria-hidden="true"  
+      >  
+        <rect x="22" y="4" width="12" height="34" rx="6" fill="#FFFFFF" />  
+        <rect x="25.5" y="10" width="5" height="20" rx="2.5" fill="#F8BBD0" />  
+        <rect x="46" y="4" width="12" height="34" rx="6" fill="#FFFFFF" />  
+        <rect x="49.5" y="10" width="5" height="20" rx="2.5" fill="#F8BBD0" />  
+        <ellipse cx="40" cy="46" rx="22" ry="17" fill="#FFFFFF" />  
+        <path  
+          d="M28 44C29.5 41.5 32.5 41.5 34 44"  
+          stroke="#39315C"  
+          stroke-width="2.4"  
+          stroke-linecap="round"  
+        />  
+        <path  
+          d="M46 44C47.5 41.5 50.5 41.5 52 44"  
+          stroke="#39315C"  
+          stroke-width="2.4"  
+          stroke-linecap="round"  
+        />  
+        <circle cx="26" cy="49" r="3.5" fill="#FF9EB5" opacity="0.65" />  
+        <circle cx="54" cy="49" r="3.5" fill="#FF9EB5" opacity="0.65" />  
+        <ellipse cx="40" cy="47.5" rx="2.8" ry="2" fill="#FF7B9C" />  
+        <path  
+          d="M36.5 51C38 53 40 53 40 50.5C40 53 42 53 43.5 51"  
+          stroke="#39315C"  
+          stroke-width="2"  
+          stroke-linecap="round"  
+        />  
+      </svg>  
+  
+      <!-- Search bar -->  
+      <form class="search-bar" action="forecast.html" method="get">
+        <input  
+          type="text"  
+          name="city"  
+          class="search-input"  
+          value="Heilbronn"  
+          placeholder="Schreibe eine Stadt rein..."  
+          autocomplete="off"  
+          autofocus  
+          required  
+        />  
+        <button type="submit" class="submit-btn" aria-label="Найти погоду">  
+          →  
+        </button>  
+      </form>  
+    </div>  
+  
+    <p class="hint">  
+      <span>schreibe beliebige stadt und drücke</span>  
+      <kbd class="keycap">Enter ↵</kbd>  
+    </p>  
+  </main>  
+</body>  
+</html>  

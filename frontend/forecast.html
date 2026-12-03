@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wettervorhersage – weather_app</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="forecast.css" />
+</head>
+<body>
+  <!-- Decorative Clouds -->
+  <div class="clouds" aria-hidden="true">
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+    <div class="cloud"></div>
+  </div>
+
+  <main class="forecast-screen">
+    <!-- Top navigation & quick search -->
+    <header class="top-bar">
+      <a href="index.html" class="back-btn">← Zurück</a>
+
+      <form class="mini-search" action="forecast.html" method="get">
+        <input
+          type="text"
+          name="city"
+          id="cityInput"
+          placeholder="Andere Stadt..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" aria-label="Suchen">→</button>
+      </form>
+    </header>
+
+    <!-- Loading state -->
+    <div id="statusMessage" class="status-card">
+      Wetterdaten werden geladen...
+    </div>
+
+    <!-- Main weather content -->
+    <section id="weatherContent" class="weather-content hidden">
+      <!-- Today's highlight card -->
+      <article class="today-card">
+        <div class="today-header">
+          <div>
+            <p class="today-label" id="todayDate">Heute</p>
+            <h1 class="city-title" id="cityName">Stadt</h1>
+            <p class="condition-desc" id="todayDesc">—</p>
+          </div>
+          <div class="today-bunny" id="todayBunny" aria-hidden="true"></div>
+        </div>
+
+        <!-- Cute bunny speech bubble -->
+        <div class="bunny-tip-box">
+          <span class="tip-badge">Hasen-Tipp</span>
+          <p id="bunnyTipText">Zieh dein Jäckchen heute an!</p>
+        </div>
+
+        <div class="today-temp-row">
+          <span class="current-temp" id="todayTemp">--°</span>
+          <div class="temp-meta">
+            <span id="todayFeelsLike">Gefühlt: --°</span>
+            <span id="todayMinMax">Min: --° / Max: --°</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-pill">
+            <span class="metric-label">Luftfeuchtigkeit</span>
+            <span class="metric-value" id="todayHumidity">--%</span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Wind</span>
+            <span class="metric-value" id="todayWind">-- m/s</span>
+          </div>
+          <div class="metric-pill">
+            <span class="metric-label">Regenrisiko</span>
+            <span class="metric-value" id="todayRain">--%</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Upcoming days -->
+      <h2 class="section-title">Weitere Tage</h2>
+      <div class="forecast-grid" id="forecastGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE_URL = "http://127.0.0.1:8000/weather";
+
+    // Reusable base bunny SVG parts matching the home page mascot
+    const BUNNY_BASE = `
+      <rect x="24" y="8" width="11" height="32" rx="5.5" fill="#FFFFFF" />
+      <rect x="27" y="13" width="5" height="19" rx="2.5" fill="#F8BBD0" />
+      <rect x="45" y="8" width="11" height="32" rx="5.5" fill="#FFFFFF" />
+      <rect x="48" y="13" width="5" height="19" rx="2.5" fill="#F8BBD0" />
+      <ellipse cx="40" cy="48" rx="21" ry="16" fill="#FFFFFF" />
+      <circle cx="27" cy="51" r="3.3" fill="#FF9EB5" opacity="0.65" />
+      <circle cx="53" cy="51" r="3.3" fill="#FF9EB5" opacity="0.65" />
+      <ellipse cx="40" cy="49.5" rx="2.6" ry="1.9" fill="#FF7B9C" />
+      <path d="M36.5 53C38 55 40 55 40 52.5C40 55 42 55 43.5 53" stroke="#39315C" stroke-width="2" stroke-linecap="round" />
+    `;
+
+    const BUNNY_HAPPY_EYES = `
+      <path d="M29 46C30.5 43.5 33.5 43.5 35 46" stroke="#39315C" stroke-width="2.3" stroke-linecap="round" />
+      <path d="M45 46C46.5 43.5 49.5 43.5 51 46" stroke="#39315C" stroke-width="2.3" stroke-linecap="round" />
+    `;
+
+    // Return custom bunny SVG matching backend condition.type
+    function getBunnySvg(type) {
+      let extra = "";
+      let eyes = BUNNY_HAPPY_EYES;
+
+      switch (type) {
+        case "Klarer Himmel":
+          // Sun in corner + cool sunglasses
+          extra = `
+            <circle cx="66" cy="16" r="8" fill="#FFD166" />
+            <rect x="26" y="42" width="12" height="8" rx="3" fill="#39315C" />
+            <rect x="42" y="42" width="12" height="8" rx="3" fill="#39315C" />
+            <line x1="38" y1="45" x2="42" y2="45" stroke="#39315C" stroke-width="2" />
+          `;
+          eyes = "";
+          break;
+
+        case "Bewölkt":
+          // Fluffy pastel cloud floating next to bunny
+          extra = `
+            <path d="M52 25a7 7 0 0 1 13-2 6 6 0 0 1 1 12H51a5 5 0 0 1 1-10z" fill="#DCE8FF" stroke="#FFFFFF" stroke-width="1.5" />
+          `;
+          break;
+
+        case "Regen":
+        case "Nieselregen":
+          // Cute pink umbrella + raindrops
+          extra = `
+            <path d="M12 24C16 12 36 12 40 24Z" fill="#FF859B" />
+            <path d="M26 24V40C26 42 23 42 23 40" stroke="#39315C" stroke-width="2" stroke-linecap="round" />
+            <circle cx="64" cy="22" r="2.2" fill="#7CC6FE" />
+            <circle cx="68" cy="31" r="2.2" fill="#7CC6FE" />
+          `;
+          break;
+
+        case "Schnee":
+          // Cozy pink scarf + snowflakes
+          extra = `
+            <rect x="25" y="60" width="30" height="7" rx="3.5" fill="#FF859B" />
+            <rect x="45" y="63" width="7" height="11" rx="3" fill="#FF9EB5" />
+            <circle cx="15" cy="22" r="2.5" fill="#FFFFFF" />
+            <circle cx="66" cy="18" r="2.5" fill="#FFFFFF" />
+            <circle cx="63" cy="34" r="2" fill="#FFFFFF" />
+          `;
+          break;
+
+        case "Gewitter":
+          // Worried eyes + yellow lightning bolt
+          eyes = `
+            <circle cx="32" cy="45" r="2.2" fill="#39315C" />
+            <circle cx="48" cy="45" r="2.2" fill="#39315C" />
+          `;
+          extra = `
+            <polygon points="64,12 58,24 63,24 60,35 70,21 65,21" fill="#FFD166" />
+          `;
+          break;
+
+        case "Nebel":
+        case "Tornado":
+          // Soft mist lines around bunny
+          extra = `
+            <line x1="12" y1="34" x2="28" y2="34" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+            <line x1="52" y1="30" x2="70" y2="30" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+            <line x1="14" y1="58" x2="66" y2="58" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+          `;
+          break;
+
+        default:
+          // Little flower on ear
+          extra = `
+            <circle cx="54" cy="14" r="4.5" fill="#FFD166" />
+          `;
+      }
+
+      return `
+        <svg viewBox="0 0 80 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+          ${BUNNY_BASE}
+          ${eyes}
+          ${extra}
+        </svg>
+      `;
+    }
+
+    // Generate cute weather & temperature advice in German
+    function getCuteTip(day) {
+      const type = day.condition.type;
+      const feelsLike = day.temperature.feels_like;
+      const wind = day.wind_speed;
+
+      if (type === "Gewitter") {
+        return "Hui, es blitzt! Kuschel dich heute lieber drinnen ein und trink einen warmen Kakao.";
+      }
+      if (type === "Schnee") {
+        return "Schnee-Alarm! Pack deinen dicksten Schal und flauschige Handschuhe ein.";
+      }
+      if (type === "Regen" || type === "Nieselregen") {
+        return "Vergiss deinen Regenschirm nicht – sonst werden die Öhrchen ganz nass!";
+      }
+      if (type === "Tornado") {
+        return "Ganz schön stürmisch draußen! Bleib heute lieber sicher zu Hause.";
+      }
+      if (type === "Nebel") {
+        return "Ganz schön neblig heute – pass draußen gut auf dich auf und mach’s dir gemütlich.";
+      }
+      if (feelsLike <= 4) {
+        return "Brrr, ganz schön frisch! Zieh dein warmes Jäckchen heute unbedingt an.";
+      }
+      if (feelsLike <= 11) {
+        return "Ein bisschen kühl um die Nase – ein leichtes Jäckchen ist heute genau richtig!";
+      }
+      if (wind >= 6) {
+        return "Heute pustet ein ordentlicher Wind – halt dein Mützchen gut fest!";
+      }
+      if (type === "Klarer Himmel" && feelsLike >= 20) {
+        return "Sonnenschein pur! Schnapp dir deine Sonnenbrille und genieß den Tag.";
+      }
+      if (type === "Klarer Himmel") {
+        return "Strahlend blauer Himmel – perfekt für einen kleinen Spaziergang an der frischen Luft!";
+      }
+      return "Ein paar Wolken am Himmel, aber ein super Tag für einen gemütlichen Kaffee.";
+    }
+
+    function formatTemp(value) {
+      return `${Math.round(value)}°C`;
+    }
+
+    function getCityFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const city = params.get("city");
+      return city && city.trim() ? city.trim() : "Heilbronn";
+    }
+
+    async function loadForecast() {
+      const requestedCity = getCityFromUrl();
+      const cityInput = document.getElementById("cityInput");
+      const statusEl = document.getElementById("statusMessage");
+      const contentEl = document.getElementById("weatherContent");
+
+      cityInput.value = requestedCity;
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/${encodeURIComponent(requestedCity)}`
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const cityKey = Object.keys(data)[0];
+        const days = data[cityKey];
+
+        if (!cityKey || !Array.isArray(days) || days.length === 0) {
+          throw new Error("Keine Vorhersagedaten gefunden.");
+        }
+
+        // Render today's card
+        const today = days[0];
+        document.getElementById("cityName").textContent = cityKey;
+        document.getElementById("todayDate").textContent = `Heute · ${today.date}`;
+        document.getElementById("todayDesc").textContent = today.condition.description;
+        document.getElementById("todayBunny").innerHTML = getBunnySvg(today.condition.type);
+        document.getElementById("bunnyTipText").textContent = getCuteTip(today);
+        document.getElementById("todayTemp").textContent = formatTemp(today.temperature.current);
+        document.getElementById("todayFeelsLike").textContent = `Gefühlt: ${formatTemp(today.temperature.feels_like)}`;
+        document.getElementById("todayMinMax").textContent = `Min: ${formatTemp(today.temperature.min)} / Max: ${formatTemp(today.temperature.max)}`;
+        document.getElementById("todayHumidity").textContent = `${today.humidity}%`;
+        document.getElementById("todayWind").textContent = `${today.wind_speed} m/s`;
+        document.getElementById("todayRain").textContent = `${today.rain_probability}%`;
+
+        // Render upcoming forecast cards with matching bunnies & short tips
+        const gridEl = document.getElementById("forecastGrid");
+        gridEl.innerHTML = "";
+
+        days.slice(1).forEach((day) => {
+          const card = document.createElement("article");
+          card.className = "day-card";
+          card.innerHTML = `
+            <span class="day-date">${day.date}</span>
+            <div class="day-bunny" aria-hidden="true">${getBunnySvg(day.condition.type)}</div>
+            <span class="day-temp">${formatTemp(day.temperature.max)}</span>
+            <span class="day-desc">${day.condition.description}</span>
+            <p class="day-tip">${getCuteTip(day)}</p>
+            <div class="day-meta">
+              <span>💧 ${day.rain_probability}%</span>
+              <span>💨 ${day.wind_speed} m/s</span>
+            </div>
+          `;
+          gridEl.appendChild(card);
+        });
+
+        statusEl.classList.add("hidden");
+        contentEl.classList.remove("hidden");
+      } catch (error) {
+        if (error.message == "HTTP 500") {
+          statusEl.classList.add("error");
+          statusEl.textContent = `Diese Stadt: "${requestedCity}" existiert leider nicht.`;
+        } else {
+        statusEl.classList.add("error");
+        statusEl.textContent = `Wetter für "${requestedCity}" konnte nicht geladen werden (${error.message}). Läuft das Backend auf 127.0.0.1:8000?`;
+        }
+      }
+    }
+
+    loadForecast();
+  </script>
+</body>
+</html>

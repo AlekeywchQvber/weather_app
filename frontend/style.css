@@ -1,0 +1,271 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(110deg, #f5c3df 0%, #e7c8f5 48%, #d4c6fb 100%);
+  color: #29244b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Clouds container positioned at the top */
+.clouds {
+  position: fixed;
+  top: 28px;
+  left: 0;
+  width: 100%;
+  height: 160px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cloud {
+  position: absolute;
+  width: 146px;
+  height: 62px;
+  background: rgba(255, 255, 255, 0.86);
+  border-radius: 999px;
+  box-shadow: 0 12px 28px rgba(128, 112, 188, 0.14);
+}
+
+.cloud::before {
+  content: "";
+  position: absolute;
+  width: 70px;
+  height: 70px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  top: -32px;
+  left: 22px;
+}
+
+.cloud::after {
+  content: "";
+  position: absolute;
+  width: 52px;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 50%;
+  top: -20px;
+  right: 20px;
+}
+
+/* Individual cloud positions and drift animations */
+.cloud:nth-child(1) {
+  top: 24px;
+  left: -180px;
+  animation: driftRight 34s linear infinite;
+}
+
+.cloud:nth-child(2) {
+  top: 76px;
+  left: -180px;
+  transform: scale(0.82);
+  opacity: 0.78;
+  animation: driftRight 46s linear infinite;
+  animation-delay: -16s;
+}
+
+.cloud:nth-child(3) {
+  top: 12px;
+  left: -180px;
+  transform: scale(0.68);
+  opacity: 0.65;
+  animation: driftRight 56s linear infinite;
+  animation-delay: -32s;
+}
+
+/* Main centered container */
+.search-screen {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 660px;
+  text-align: center;
+  animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.question {
+  font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+  font-weight: 700;
+  color: #29244b;
+  margin-bottom: 18px;
+}
+
+.search-box-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* Bunny peeking above the search bar */
+.bunny {
+  position: absolute;
+  top: -50px;
+  right: 68px;
+  width: 64px;
+  height: 60px;
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: bottom center;
+  animation: bunnyFloat 3.6s ease-in-out infinite;
+}
+
+.search-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 82px;
+  padding: 10px 12px 10px 30px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(205, 204, 255, 0.86) 0%,
+    rgba(196, 224, 255, 0.82) 38%,
+    rgba(255, 232, 182, 0.88) 72%,
+    rgba(255, 212, 150, 0.92) 100%
+  );
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 18px 40px rgba(122, 98, 194, 0.2),
+    0 0 38px rgba(255, 214, 148, 0.45);
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-bar:focus-within {
+  transform: translateY(-2px);
+  box-shadow:
+    0 22px 46px rgba(122, 98, 194, 0.26),
+    0 0 46px rgba(255, 210, 138, 0.65);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: clamp(1.35rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  color: #231f42;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: rgba(35, 31, 66, 0.4);
+  font-weight: 700;
+}
+
+.submit-btn {
+  width: 60px;
+  height: 60px;
+  border: none;
+  border-radius: 50%;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff859b 0%, #ff9f68 100%);
+  color: #ffffff;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(255, 133, 155, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.submit-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 10px 24px rgba(255, 133, 155, 0.6);
+}
+
+.submit-btn:active {
+  transform: scale(0.98);
+}
+
+.hint {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: rgba(41, 36, 75, 0.72);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keycap {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #29244b;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(41, 36, 75, 0.15);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+/* Keyframe animations */
+@keyframes driftRight {
+  0% {
+    left: -180px;
+  }
+  100% {
+    left: calc(100vw + 180px);
+  }
+}
+
+@keyframes bunnyFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .clouds {
+    top: 16px;
+    opacity: 0.7;
+  }
+
+  .bunny {
+    right: 28px;
+    top: -48px;
+    width: 56px;
+    height: 52px;
+  }
+
+  .search-bar {
+    height: 70px;
+    padding: 8px 10px 8px 22px;
+  }
+
+  .submit-btn {
+    width: 52px;
+    height: 52px;
+  }
+}
