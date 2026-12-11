@@ -2,6 +2,7 @@ from datetime import datetime
 import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 import requests
 
 # Load envirnoment variables (API-Key)
@@ -11,6 +12,14 @@ URL = "https://api.openweathermap.org/data/2.5/forecast"
 
 # Initialize FastAPI App
 app = FastAPI()
+
+# Enable CORS so the browser allows requests from our frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Initialize GET 127.0.0.1/weather/{city} <= 5 day Weather Forecast JSON
 @app.get("/weather/{city}")
@@ -25,13 +34,12 @@ def get_weather(city: str):
         "units": "metric",
         "lang": "de",
     }
-
     response = requests.get(URL, params=params)
     response.raise_for_status()
     weather = response.json()
 
     city_name = weather["city"]["name"] # Get the right city name in german (f. e. writed in english -> answer in german Cologne->Köln)
-    forecast_list = weather["list"]
+    forecast_list = weather["list"] # Putting the forecast list from the response into a local variable
 
     five_days = [] # A list to collect weather forecasts for current and the next 4 day(s)
 
@@ -45,11 +53,11 @@ def get_weather(city: str):
 
     return {city_name: five_days}
 
-# Build our response from OpenWeather response x_x
+# Build our response from OpenWeathers response x_x
 def build_response(payload: dict) -> dict:
   main = payload["main"]
   weather = payload["weather"][0]
-  # Returning a nice JSON 
+  # Returning a nice JSON
   return {
       "date": datetime.fromtimestamp(payload["dt"]).strftime("%d.%m.%Y"),
       "condition": {
